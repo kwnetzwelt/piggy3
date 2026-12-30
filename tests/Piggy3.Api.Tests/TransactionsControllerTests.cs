@@ -161,4 +161,38 @@ public class TransactionsControllerTests
         Assert.IsType<NoContentResult>(result);
         Assert.Empty(_transactions.Transactions);
     }
+
+    [Fact]
+    public async Task MoveDeleted_MovesTransactionsFromDeletedAndUnknownAccounts_ToTarget()
+    {
+        AddAccount("a1", "Alt", deleted: true);
+        AddAccount("a2", "Ziel");
+        AddAccount("a3", "Andere");
+        _transactions.Transactions.AddRange([
+            new Transaction { Id = "t1", AccountId = "a1", Amount = -10m },
+            new Transaction { Id = "t2", AccountId = "a2", Amount = 5m },
+            new Transaction { Id = "t3", AccountId = "missing", Amount = -3m }
+        ]);
+
+        var result = await Controller().MoveDeleted(new MoveDeletedTransactionsRequest("a2"));
+
+        Assert.IsType<NoContentResult>(result);
+        Assert.All(_transactions.Transactions, t => Assert.Equal("a2", t.AccountId));
+        Assert.Equal([-10m, 5m, -3m], _transactions.Transactions.Select(t => t.Amount));
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("a1")]
+    public async Task MoveDeleted_RejectsInvalidTarget_With400(string targetId)
+    {
+        AddAccount("a1", "Alt", deleted: true);
+        AddAccount("a2", "Ziel");
+        _transactions.Transactions.Add(new Transaction { Id = "t1", AccountId = "a1", Amount = -10m });
+
+        var result = await Controller().MoveDeleted(new MoveDeletedTransactionsRequest(targetId));
+
+        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal("a1", _transactions.Transactions.Single().AccountId);
+    }
 }

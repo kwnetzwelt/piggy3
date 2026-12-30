@@ -60,9 +60,25 @@
     @if (Model.AccountTotal != Model.TransactionTotal)
     {
         <div class="alert alert-info" role="alert" id="account-difference">
-            Das Total der Konten (@Money.Format(Model.AccountTotal)) weicht von Gesamt in den Buchungen
-            (@Money.Format(Model.TransactionTotal)) ab. Differenz: @Money.Format(Model.TransactionTotal - Model.AccountTotal).
-            Buchungen gelöschter Konten sind in Gesamt enthalten, aber keinem angezeigten Konto zugeordnet.
+            <p class="mb-2">
+                Das Total der Konten (@Money.Format(Model.AccountTotal)) weicht von Gesamt in den Buchungen
+                (@Money.Format(Model.TransactionTotal)) ab. Differenz: @Money.Format(Model.TransactionTotal - Model.AccountTotal).
+                Buchungen gelöschter Konten sind in Gesamt enthalten, aber keinem angezeigten Konto zugeordnet.
+            </p>
+            @if (Model.AccountOptions.Count > 0)
+            {
+                <form method="post" asp-page-handler="MoveDeletedTransactions"
+                      class="d-flex flex-wrap align-items-center gap-2">
+                    <label for="TargetAccountId" class="form-label mb-0">Verschieben nach:</label>
+                    <select id="TargetAccountId" name="accountId" class="form-select form-select-sm w-auto" required>
+                        @foreach (var option in Model.AccountOptions)
+                        {
+                            <option value="@option.Id">@option.Name</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Verschieben</button>
+                </form>
+            }
         </div>
     }
 

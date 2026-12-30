@@ -96,6 +96,10 @@ public class ApiClient
     public async Task DeleteTransactionAsync(string id) =>
         await SendAsync(HttpMethod.Delete, $"api/transactions/{id}");
 
+    public async Task MoveDeletedTransactionsAsync(string accountId) =>
+        await SendAsync(HttpMethod.Post, "api/transactions/move-deleted",
+            new MoveDeletedTransactionsRequest(accountId));
+
     private async Task<T> GetAsync<T>(string url)
     {
         using var response = await SendAsync(HttpMethod.Get, url);

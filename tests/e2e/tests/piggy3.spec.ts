@@ -300,6 +300,36 @@ test('soft-deleted account is hidden but its bookings stay in the total', async 
   await expect(page.locator('#AccountId')).toHaveValue(otherId);
 });
 
+test('moves bookings of deleted accounts to a target account', async ({ page }) => {
+  await start(page);
+  const deleted = accountName('Alt');
+  const target = accountName('Ziel');
+
+  await addCost(page, deleted, 'Ausgabe', '10,00');
+  await addBooking(page, '-10,00', deleted);
+  await addCost(page, target, 'Ausgabe', '20,00');
+
+  await page.goto('/?tab=kosten');
+  await page.locator('tr', {
+    has: page.locator(`input[name="name"][value="${deleted}"]`),
+  }).getByRole('button', { name: 'Löschen' }).click();
+  await page.waitForLoadState('networkidle');
+
+  await page.goto('/?tab=konten');
+  await expect(page.locator('#account-difference')).toBeVisible();
+  await page.selectOption('#TargetAccountId', { label: target });
+  await page.getByRole('button', { name: 'Verschieben' }).click();
+  await page.waitForLoadState('networkidle');
+
+  await expect(page.locator('#account-difference')).toHaveCount(0);
+  await expect(page.locator('#account-grand-total')).toContainText('-10,00 €');
+  await expect(page.locator(`[data-account-row="${target}"]`)).toContainText('-10,00 €');
+
+  await page.goto('/?tab=buchungen');
+  await expect(page.locator('table tbody tr').first()).toContainText(target);
+  await expect(page.locator('table tbody tr').first()).not.toContainText('(gelöscht)');
+});
+
 test('books all monthly costs of the selected type', async ({ page }) => {
   await start(page);
   const first = accountName('Fixkosten');

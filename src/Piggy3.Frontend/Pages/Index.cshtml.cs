@@ -186,6 +186,20 @@ public class IndexModel : PageModel
         return RedirectToPage("/Index", new { tab = "buchungen" });
     }
 
+    public async Task<IActionResult> OnPostMoveDeletedTransactionsAsync(string accountId)
+    {
+        try
+        {
+            await _api.MoveDeletedTransactionsAsync(accountId);
+        }
+        catch (ApiException)
+        {
+            SetError("Die Buchungen konnten nicht verschoben werden.");
+        }
+
+        return RedirectToPage("/Index", new { tab = "konten" });
+    }
+
     public async Task<IActionResult> OnPostLogoutAsync()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -209,6 +223,7 @@ public class IndexModel : PageModel
 
         AccountTotal = AccountGroups.Sum(g => g.Rows.Sum(r => r.Sum));
         TransactionTotal = (await _api.GetTransactionsAsync()).Total;
+        AccountOptions = accounts.Select(a => new AccountOption(a.Id, a.Name)).ToList();
     }
 
     private async Task LoadMonthlyCostsAsync(bool includeDeleted)

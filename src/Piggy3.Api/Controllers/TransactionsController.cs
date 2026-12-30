@@ -86,6 +86,27 @@ public class TransactionsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("move-deleted")]
+    public async Task<IActionResult> MoveDeleted([FromBody] MoveDeletedTransactionsRequest request)
+    {
+        var target = await _accounts.GetByIdAsync(request.AccountId);
+        if (target is null || target.IsDeleted)
+            return BadRequest("Target account is invalid.");
+
+        var activeIds = (await _accounts.GetAllAsync())
+            .Select(a => a.Id)
+            .ToHashSet();
+
+        foreach (var transaction in (await _transactions.GetAllAsync())
+            .Where(t => !activeIds.Contains(t.AccountId)))
+        {
+            transaction.AccountId = target.Id;
+            await _transactions.UpdateAsync(transaction);
+        }
+
+        return NoContent();
+    }
+
     private static string? ApplyRequest(Transaction transaction, TransactionRequest request)
     {
         if (!DateOnly.TryParseExact(
