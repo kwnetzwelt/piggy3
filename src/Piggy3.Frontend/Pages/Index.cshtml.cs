@@ -25,6 +25,7 @@ public class IndexModel : PageModel
 
     public string ActiveTab { get; private set; } = "konten";
     public IReadOnlyList<AccountGroup> AccountGroups { get; private set; } = [];
+    public decimal AccountTotal { get; private set; }
     public IReadOnlyList<MonthlyCostRow> MonthlyCosts { get; private set; } = [];
     public IReadOnlyList<MonthlyCostRow> ActiveMonthlyCosts { get; private set; } = [];
     public IReadOnlyList<TypeTotal> MonthlyTypeTotals { get; private set; } = [];
@@ -205,6 +206,9 @@ public class IndexModel : PageModel
                 accounts.Where(a => a.Type == type).ToList()))
             .Where(group => group.Rows.Count > 0)
             .ToList();
+
+        AccountTotal = AccountGroups.Sum(g => g.Rows.Sum(r => r.Sum));
+        TransactionTotal = (await _api.GetTransactionsAsync()).Total;
     }
 
     private async Task LoadMonthlyCostsAsync(bool includeDeleted)

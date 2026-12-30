@@ -173,6 +173,10 @@ test('tab 1 groups accounts and shows net sums', async ({ page }) => {
   await expect(page.locator('[data-account-group="Sparen"]')).toBeVisible();
   await expect(page.locator(`[data-account-row="${ausgabe}"]`)).toContainText('-5,00 €');
   await expect(page.locator(`[data-account-row="${sparen}"]`)).toContainText('2,00 €');
+  await expect(page.locator('[data-account-type-sum="Ausgabe"]')).toContainText('-5,00 €');
+  await expect(page.locator('[data-account-type-sum="Sparen"]')).toContainText('2,00 €');
+  await expect(page.locator('#account-grand-total')).toContainText('-3,00 €');
+  await expect(page.locator('#account-difference')).toHaveCount(0);
 });
 
 test('tab 3 guesses by absolute value, cycles focus and adds with Enter', async ({ page }) => {
@@ -282,6 +286,8 @@ test('soft-deleted account is hidden but its bookings stay in the total', async 
   await page.goto('/?tab=konten');
   await expect(page.locator(`[data-account-row="${deleted}"]`)).toHaveCount(0);
   await expect(page.locator(`[data-account-row="${other}"]`)).toBeVisible();
+  await expect(page.locator('#account-grand-total')).toContainText('0,00 €');
+  await expect(page.locator('#account-difference')).toContainText('-10,00 €');
 
   await page.goto('/?tab=buchungen');
   await expect(page.locator('#AccountId option', { hasText: deleted })).toHaveCount(0);

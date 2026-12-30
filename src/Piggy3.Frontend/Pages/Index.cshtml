@@ -33,6 +33,39 @@
 
 @if (Model.ActiveTab == "konten")
 {
+    @if (Model.AccountGroups.Count > 0)
+    {
+        <div class="card mb-4">
+            <div class="card-body py-3">
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        @foreach (var group in Model.AccountGroups)
+                        {
+                            var groupSum = group.Rows.Sum(r => r.Sum);
+                            <tr data-account-type-sum="@group.Type">
+                                <td>@group.Type</td>
+                                <td class="text-end money @(groupSum < 0 ? "text-negative" : "")">@Money.Format(groupSum)</td>
+                            </tr>
+                        }
+                        <tr class="border-top fw-bold" id="account-grand-total">
+                            <td>Total</td>
+                            <td class="text-end money @(Model.AccountTotal < 0 ? "text-negative" : "")">@Money.Format(Model.AccountTotal)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (Model.AccountTotal != Model.TransactionTotal)
+    {
+        <div class="alert alert-info" role="alert" id="account-difference">
+            Das Total der Konten (@Money.Format(Model.AccountTotal)) weicht von Gesamt in den Buchungen
+            (@Money.Format(Model.TransactionTotal)) ab. Differenz: @Money.Format(Model.TransactionTotal - Model.AccountTotal).
+            Buchungen gelöschter Konten sind in Gesamt enthalten, aber keinem angezeigten Konto zugeordnet.
+        </div>
+    }
+
     @if (Model.AccountGroups.Count == 0)
     {
         <p class="text-muted">Noch keine Konten.</p>
